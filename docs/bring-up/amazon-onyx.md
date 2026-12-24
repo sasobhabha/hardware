@@ -1,10 +1,24 @@
 # Amazon Fire HD 8 / HD 8 Plus (2020, `amazon-onyx`, MediaTek MT8168) — Bring-up RFC
 
-Bring-up report for running **Omarchy A (`aarch64`)** on a non-Apple ARM64 tablet
-(Amazon Fire HD 8 Plus 10th Gen, MT8168 + MT6631) using the downstream Android
-4.14.87 kernel from [sasobhabha/onyx-linux (`omarchy` branch)](https://github.com/sasobhabha/onyx-linux/tree/omarchy).
+Bring-up report for running **stock Omarchy A `0.6.3-2` (`aarch64`)** on a
+non-Apple ARM64 tablet (Amazon Fire HD 8 Plus 10th Gen, MT8168 + MT6631, 3 GiB RAM,
+`dvt`, KD/HSD `jd9365d` panel) on **mainline Linux `7.4.0-onyx-omarchy`** with
+Mali-G52 Panfrost hardware GPU acceleration, U-Boot chainloading, ALSA UCM2 +
+PipeWire audio, and native BlueZ 5.88 Bluetooth — tracked in
+[sasobhabha/onyx-linux (`omarchy` branch, `mainline-7.4/`)](https://github.com/sasobhabha/onyx-linux/tree/omarchy/mainline-7.4),
+building on `frost-1256/onyx-linux` (`mainline-7.4`) and `hanaretamae/android_kernel_amazon_mt8168`.
 
-## Hardware & Boot Summary
+## Mainline Linux 7.4 Hardware & Boot Summary (Cold-Boot Verified on eMMC)
+
+- **SoC & RAM**: MediaTek MT8168 (quad-core Cortex-A53, Mali-G52 MC1 GPU, 4 KiB pages, 3 GiB RAM on Plus)
+- **Boot Chain**: Stock MediaTek LK → 3 GiB `dvt` chainloaded U-Boot (`tramp.S` + `wrap-lineage.py`, `framebuffer@f7850000`, `0xb3000000` RAM) flashed to `boot` (`/dev/mmcblk0p14`) and `recovery` (`/dev/mmcblk0p15`) → `/boot/extlinux/extlinux.conf` on `userdata` (`/dev/mmcblk0p19`) → `/boot/Image-7.4` + `/boot/dtbs/mediatek/mt8168-amazon-onyx-3g.dtb`
+- **Display & GPU**: `mediatek-drm` (`DSI-1` `800x1280`, exact 221-command `amazon,onyx-jd9365d-kd-hsd` panel init + porch timings in `panel-jadard-jd9365da-h3.c` + `mtk_dsi.c`) + **`panfrost` (`Mali-G52 r1 MC1`, `/dev/dri/renderD128`)** with Arch ARM `extra/mesa` (`1:26.3.3-1`, pinned via `IgnorePkg = mesa`). Runs **100% stock Omarchy A `0.6.3-2`** natively on `labwc` (`WLR_BACKENDS=drm,libinput`, `WLR_RENDERER=gles2`) with stock Quickshell (`qs`) top bar, dock, app drawer, and wallpaper
+- **Audio**: Native `mt8365-mt6357` ALSA card (`amazon-onyx`) + UCM2 (`MediaTek/amazon-onyx/` + `conf.d/amazon-onyx/` symlinks for `amazon-onyx.conf` with `FixedBootSequence` and `HiFi.conf`) + `mt6357-accdet` 3.5 mm jack detection + PipeWire/WirePlumber (`Built-in Audio Speakers` + `Built-in Audio Built-in microphone`, AFE DL1 + VUL1 routing verified)
+- **Wi-Fi & Bluetooth**: All 7 MT6631 CONNSYS modules (`onyx_conn_plat`, `btif_drv`, `connadp`, `wmt_drv`, `wmt_chrdev_wifi`, `wlan_drv_gen4m`, `bt_drv`) compiled against Linux 7.4; Wi-Fi (`wlan0`) working; native **BlueZ 5.88** (`hci0`, `Powered: yes`, scanning verified) via `hci_vhci` + `onyx-bt-bridge` (`/dev/stpbt` ↔ `/dev/vhci`)
+- **Touch, Power, Battery & Sensors**: Goodix GT9xx touchscreen (`goodix-ts` + `libinput`), `mt6370-backlight` (`0..1365`), `mtk-pmic-keys` / `mt6779-keypad` / `gpio-keys` (hall sensor), IIO `bma255` auto-rotation on `DSI-1`, native `mt6357-battery` + `mt6370-charger` + `tcpci_mt6370` USB-C PD, and native Linux 7.4 S3 deep sleep (`echo mem > /sys/power/state`)
+- **Paired Omarchy A PR**: [OrchardLinux/omarchy-a#567](https://github.com/OrchardLinux/omarchy-a/pull/567)
+
+## Legacy 4.14.87 Fallback Summary
 
 - **SoC**: MediaTek MT8168 (quad-core Cortex-A53, 4 KiB pages, 3 GB RAM on Plus)
 - **Bootloader**: MediaTek LK (Android boot header v1; `fastboot boot` disabled, booted via `recovery` for diskless RAM boot and `boot` for eMMC)

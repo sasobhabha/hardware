@@ -19,14 +19,20 @@ status = "experimental"
 tested_by = ["shashwath"]
 
 [features]
-display = "working" # MTK fbdev (/dev/fb0, 800x1280); no /dev/dri — bridged via Xorg fbdev + labwc WLR_BACKENDS=x11
-backlight = "working" # /sys/class/leds/lcd-backlight/brightness (0..255, kernel default 78)
-gpu_desktop = "none" # software rendering via pixman + Qt software backend
-touch = "working" # Goodix touchscreen via evdev/libinput
-buttons = "working"
-usb_network = "working" # configfs CDC-NCM usb0 (172.16.42.1/24), verified in RAM initramfs
-wifi = "working" # MT6631 CONNSYS via wmtboot + stock 4.14.87 vendor modules
-bluetooth_input = "missing"
-audio_output = "untested"
-storage_read = "working"
+display = "working" # mainline 7.4 mediatek-drm (DSI-1 800x1280, amazon,onyx-jd9365d-kd-hsd); legacy 4.14 fbdev fallback
+backlight = "working" # mt6370-backlight (0..1365) on Linux 7.4; /sys/class/leds/lcd-backlight on 4.14
+gpu_desktop = "working" # Mali-G52 r1 MC1 via panfrost (/dev/dri/renderD128) + extra/mesa 26.3.3 kmsro; stock Omarchy-A 0.6.3-2 native Wayland
+touch = "working" # Goodix GT9xx touchscreen via goodix-ts + libinput
+buttons = "working" # mtk-pmic-keys, mt6779-keypad, gpio-keys (hall sensor)
+accelerometer = "working" # IIO bma255 driving auto-rotation on DSI-1
+usb_network = "working" # configfs CDC-NCM gadget (USB SSH)
+wifi = "working" # MT6631 CONNSYS (7 modules compiled against Linux 7.4, wlan_drv_gen4m)
+bluetooth_input = "working" # MT6631 /dev/stpbt <-> hci_vhci (onyx-bt-bridge) + BlueZ 5.88 hci0
+audio_output = "working" # mt8365-afe-pcm + mt6357 + ALSA UCM2 amazon-onyx + PipeWire/WirePlumber (Speakers + 3.5 mm Headphones)
+audio_input = "working" # Built-in mic + headset mic via MultiMedia1_Capture (hw:0,3) + ALSA UCM2 + PipeWire
+battery = "working" # native mt6357-battery on Linux 7.4
+charging = "working" # native mt6370-charger + tcpci_mt6370 USB-C PD on Linux 7.4
+suspend = "working" # native Linux 7.4 S3 mem deep sleep
+resume = "working" # native Linux 7.4 S3 resume via power button / hall sensor
+storage_read = "working" # eMMC /dev/mmcblk0p19 (userdata)
 storage_write = "working"
